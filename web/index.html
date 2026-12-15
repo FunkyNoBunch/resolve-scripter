@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resolve Scripter — DaVinci Resolve Python 3 Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0d0f12;
+  --bg2:      #13161b;
+  --bg3:      #1a1e26;
+  --bg4:      #222832;
+  --border:   #2a3040;
+  --border2:  #3a4558;
+  --accent:   #e8622a;
+  --accent2:  #f59944;
+  --blue:     #4e9af1;
+  --green:    #3ecf8e;
+  --purple:   #9b7fe8;
+  --yellow:   #f0c040;
+  --red:      #e85555;
+  --text:     #d4d8e2;
+  --text2:    #8892a4;
+  --text3:    #525e72;
+  --mono:     'JetBrains Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 48px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 0 0;
+  flex-shrink: 0;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  height: 100%;
+  border-right: 1px solid var(--border);
+}
+.logo-mark {
+  width: 26px; height: 26px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-mark svg { width: 14px; height: 14px; }
+.logo-text {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.logo-text span { color: var(--accent); }
+.nav-tabs {
+  display: flex;
+  height: 100%;
+  flex: 1;
+}
+.nav-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 18px;
+  height: 100%;
+  border: none;
+  background: none;
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  background: rgba(232,98,42,.06);
+}
+.nav-tab .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  flex-shrink: 0;
+}
+.nav-tab.active .dot { background: var(--accent); }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-left: 1px solid var(--border);
+  height: 100%;
+}
+.conn-indicator {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+}
+.conn-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--text3);
+}
+.conn-dot.connected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+/* ── MAIN LAYOUT ── */
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.sidebar-section {
+  padding: 12px 0 4px;
+}
+.sidebar-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  padding: 0 16px 6px;
+  text-transform: uppercase;
+}
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 16px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  transition: all .12s;
+  border-left: 2px solid transparent;
+}
+.sidebar-item:hover { background: var(--bg3); color: var(--text); }
+.sidebar-item.active {
+  background: var(--bg3);
+  color: var(--text);
+  border-left-color: var(--accent);
+}
+.sidebar-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: .7; }
+.sidebar-item.active svg { opacity: 1; }
+
+/* ── CONTENT AREA ── */
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── PAGE HEADER ── */
+.page-header {
+  padding: 20px 28px 0;
+  flex-shrink: 0;
+}
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.page-sub {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+/* ── PANELS ── */
+.panel-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 28px 28px;
+  display: none;
+}
+.panel-area.active { display: block; }
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+.card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+.card-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255,255,255,.05);
+  color: var(--text3);
+  letter-spacing: 0.05em;
+}
+.card-body { padding: 14px 16px; }
+
+/* ── CODE BLOCK ── */
+.code-wrap {
+  position: relative;
+  background: #0a0c10;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.copy-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  background: var(--bg4);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  letter-spacing: 0.05em;
+}
+.copy-btn:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+.copy-btn.ok { color: var(--green); border-color: var(--green); }
+
+pre.code {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.7;
+  padding: 14px 16px;
+  overflow-x: auto;
+  color: var(--text);
+  tab-size: 4;
+  white-space: pre;
+}
+
+/* syntax highlight */
+.kw  { color: var(--purple); }
+.fn  { color: var(--blue); }
+.st  { color: var(--green); }
+.cm  { color: var(--text3); font-style: italic; }
+.nb  { color: var(--accent2); }
+.op  { color: var(--text2); }
+.num { color: var(--yellow); }
+
+/* ── STAT ROW ── */
+.stat-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat {
+  flex: 1;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.stat-val {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.stat-val span { color: var(--accent); }
+.stat-label {
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── SECTION TITLE ── */
+.sec-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin: 22px 0 10px;
+}
+.sec-title:first-child { margin-top: 0; }
+
+/* ── TABLE ── */
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.ref-table th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+.ref-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+.ref-table tr:last-child td { border-bottom: none; }
+.ref-table tr:hover td { background: rgba(255,255,255,.02); }
+.ref-table td:first-child {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.ref-table td:nth-child(2) {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+}
+.ref-table td:last-child { color: var(--text2); font-size: 12px; }
+
+/* ── SCRIPT BUILDER ── */
+.builder-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 14px;
+  height: calc(100vh - 160px);
+}
+.builder-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+.builder-right {
+  background: #0a0c10;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.builder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.builder-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+}
+.builder-actions { display: flex; gap: 8px; }
+
+.btn {
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: var(--bg4);
+  color: var(--text);
+  cursor: pointer;
+  transition: all .15s;
+  font-weight: 500;
+}
+.btn:hover { background: var(--bg3); border-color: var(--text3); }
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn.primary:hover { background: #d4561f; }
+.btn.sm { font-size: 11px; padding: 4px 10px; }
+
+.code-output {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.8;
+  padding: 18px;
+  overflow-y: auto;
+  color: var(--text);
+  tab-size: 4;
+  white-space: pre;
+  cursor: text;
+  outline: none;
+}
+
+/* builder blocks */
+.block-group { }
+.block-group-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 6px 0 4px;
+}
+.block-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text2);
+  font-size: 12px;
+  font-family: var(--sans);
+  cursor: pointer;
+  margin-bottom: 4px;
+  transition: all .12s;
+  text-align: left;
+}
+.block-btn:hover {
+  background: var(--bg4);
+  color: var(--text);
+  border-color: var(--accent);
+}
+.block-btn .tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.05);
+  color: var(--text3);
+}
+.block-btn .tag.r { color: var(--blue); }
+.block-btn .tag.w { color: var(--accent); }
+.block-btn .tag.x { color: var(--green); }
+
+/* ── MARKER TOOL ── */
+.marker-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+.input-label {
+  font-size: 11px;
+  color: var(--text3);
+  width: 80px;
+  flex-shrink: 0;
+  font-family: var(--mono);
+  letter-spacing: 0.03em;
+}
+.input-field {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 10px;
+  outline: none;
+  transition: border-color .15s;
+}
+.input-field:focus { border-color: var(--accent); }
+select.input-field {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238892a4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+.color-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.color-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform .1s, border-color .1s;
+}
+.color-dot:hover { transform: scale(1.2); }
+.color-dot.sel { border-color: var(--text); }
+
+/* marker list */
+.marker-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.marker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+}
+.marker-swatch {
+  width: 8px; height: 28px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.marker-info { flex: 1; }
+.marker-name { font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.marker-meta { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+.marker-del {
+  background: none;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color .15s;
+}
+.marker-del:hover { color: var(--red); }
+
+/* ── RENDER TOOL ── */
+.render-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.progress-wrap {
+  background: var(--bg3);
+  border-radius: 4px;
+  height: 6px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 4px;
+  transition: width .3s;
+}
+.render-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+}
+.queue-status {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+}
+.qs-done   { background: rgba(62,207,142,.12); color: var(--green); }
+.qs-queue  { background: rgba(78,154,241,.12); color: var(--blue); }
+.qs-render { background: rgba(232,98,42,.15); color: var(--accent); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ── TIMELINE VIZ ── */
+.timeline-viz {
+  background: #0a0c10;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.tl-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  height: 28px;
+}
+.tl-track-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  width: 50px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.tl-track-lane {
+  flex: 1;
+  height: 100%;
+  background: var(--bg3);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.tl-clip {
+  position: absolute;
+  top: 2px; bottom: 2px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-family: var(--mono);
+  font-size: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: filter .1s;
+}
+.tl-clip:hover { filter: brightness(1.2); }
+
+/* ── EXPORT PANEL ── */
+.export-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.export-option {
+  padding: 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .12s;
+}
+.export-option:hover {
+  border-color: var(--accent);
+  background: rgba(232,98,42,.05);
+}
+.export-option.sel {
+  border-color: var(--accent);
+  background: rgba(232,98,42,.08);
+}
+.export-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.export-desc { font-size: 11px; color: var(--text3); }
+
+/* ── CHEATSHEET ── */
+.cheat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* tooltip */
+.tooltip-wrap { position: relative; display: inline-block; }
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+  z-index: 99;
+}
+.tooltip-wrap:hover .tooltip { opacity: 1; }
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 14 14" fill="none">
+        <rect x="1" y="1" width="5" height="5" rx="1" fill="white" opacity=".9"/>
+        <rect x="8" y="1" width="5" height="5" rx="1" fill="white" opacity=".6"/>
+        <rect x="1" y="8" width="5" height="5" rx="1" fill="white" opacity=".6"/>
+        <rect x="8" y="8" width="5" height="5" rx="1" fill="white" opacity=".3"/>
+      </svg>
+    </div>
+    <span class="logo-text">Resolve<span>Scripter</span></span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard')"><span class="dot"></span>Dashboard</button>
+    <button class="nav-tab" onclick="showPage('builder')"><span class="dot"></span>Script Builder</button>
+    <button class="nav-tab" onclick="showPage('marker')"><span class="dot"></span>Marker Tool</button>
+    <button class="nav-tab" onclick="showPage('render')"><span class="dot"></span>Render Queue</button>
+    <button class="nav-tab" onclick="showPage('reference')"><span class="dot"></span>API Referenz</button>
+    <button class="nav-tab" onclick="showPage('cheatsheet')"><span class="dot"></span>Cheatsheet</button>
+  </div>
+  <div class="topbar-right">
+    <div class="conn-indicator">
+      <div class="conn-dot" id="conn-dot"></div>
+      <span id="conn-label">statisches Web-Tool</span>
+    </div>
+    <a class="btn sm" href="downloads/resolve_bridge.py" download>Bridge.py</a>
+    <a class="btn sm" href="downloads/README.md" download>Anleitung</a>
+    <button class="btn sm" onclick="toggleConnect()">Demo-Connect</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Projekt</div>
+    <div class="sidebar-item active" onclick="switchSidebar(this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 3V2M11 3V2"/><path d="M2 7h12"/></svg>
+      Timeline
+    </div>
+    <div class="sidebar-item" onclick="switchSidebar(this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M5 8h6M5 5h6M5 11h4"/></svg>
+      MediaPool
+    </div>
+    <div class="sidebar-item" onclick="switchSidebar(this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 2"/></svg>
+      Timecode
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Tools</div>
+    <div class="sidebar-item" onclick="switchSidebar(this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 1.5 L14.5 5.5 L6 14 L2 14 L2 10 Z"/><path d="M9 3 L13 7"/></svg>
+      Marker setzen
+    </div>
+    <div class="sidebar-item" onclick="switchSidebar(this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12V8a5 5 0 0 1 10 0v4"/><rect x="1" y="12" width="14" height="3" rx="1"/></svg>
+      Render
+    </div>
+    <div class="sidebar-item" onclick="switchSidebar(this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M2 8h12"/></svg>
+      Export
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Info</div>
+    <div class="sidebar-item" onclick="switchSidebar(this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v5M8 5v.5"/></svg>
+      API Docs
+    </div>
+    <div class="sidebar-item" onclick="switchSidebar(this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2h8a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M6 6h4M6 9h4M6 12h2"/></svg>
+      Einstellungen
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div id="page-dashboard" class="panel-area active">
+  <div class="page-header">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub">DaVinci Resolve Python 3 API — Übersicht, Script Builder &amp; Bridge-Download</div>
+  </div>
+  <div style="padding:20px 28px 28px">
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-val"><span>14</span></div>
+        <div class="stat-label">API-Objekte</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val"><span>120+</span></div>
+        <div class="stat-label">Methoden</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val"><span>5</span></div>
+        <div class="stat-label">Export-Formate</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val"><span>3</span></div>
+        <div class="stat-label">Script-Pfade</div>
+      </div>
+    </div>
+
+    <!-- Timeline Visualizer -->
+    <div class="sec-title">Timeline Visualizer (Demo)</div>
+    <div class="timeline-viz">
+      <div class="tl-track">
+        <div class="tl-track-label">V3</div>
+        <div class="tl-track-lane">
+          <div class="tl-clip" style="left:5%;width:18%;background:rgba(155,127,232,.25);color:#c5b6f7;border:1px solid rgba(155,127,232,.4)">GFX_Logo</div>
+          <div class="tl-clip" style="left:52%;width:22%;background:rgba(155,127,232,.25);color:#c5b6f7;border:1px solid rgba(155,127,232,.4)">GFX_Lower3</div>
+        </div>
+      </div>
+      <div class="tl-track">
+        <div class="tl-track-label">V2</div>
+        <div class="tl-track-lane">
+          <div class="tl-clip" style="left:2%;width:28%;background:rgba(78,154,241,.2);color:#9dc6f8;border:1px solid rgba(78,154,241,.35)">Interview_B</div>
+          <div class="tl-clip" style="left:35%;width:40%;background:rgba(78,154,241,.2);color:#9dc6f8;border:1px solid rgba(78,154,241,.35)">Interview_C_wide</div>
+          <div class="tl-clip" style="left:80%;width:18%;background:rgba(78,154,241,.2);color:#9dc6f8;border:1px solid rgba(78,154,241,.35)">Interview_D</div>
+        </div>
+      </div>
+      <div class="tl-track">
+        <div class="tl-track-label">V1</div>
+        <div class="tl-track-lane">
+          <div class="tl-clip" style="left:0%;width:100%;background:rgba(232,98,42,.18);color:#f0a080;border:1px solid rgba(232,98,42,.35)">A-Camera_Master.mov</div>
+        </div>
+      </div>
+      <div class="tl-track">
+        <div class="tl-track-label">A1</div>
+        <div class="tl-track-lane">
+          <div class="tl-clip" style="left:0%;width:100%;background:rgba(62,207,142,.15);color:#7adbb4;border:1px solid rgba(62,207,142,.3)">Dialogue_Mix.wav</div>
+        </div>
+      </div>
+      <div class="tl-track">
+        <div class="tl-track-label">A2</div>
+        <div class="tl-track-lane">
+          <div class="tl-clip" style="left:10%;width:80%;background:rgba(62,207,142,.1);color:#7adbb4;border:1px solid rgba(62,207,142,.2)">Music_Bed.wav</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px">
+      <!-- Quick Start -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Quick Start — Verbindung</span><span class="card-badge">IMMER ZUERST</span></div>
+        <div class="card-body">
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Einstieg für jedes Resolve-Script. Diesen Block immer an den Anfang setzen.</p>
+          <div class="code-wrap">
+            <div class="code-toolbar">
+              <span class="code-lang">python</span>
+              <button class="copy-btn" onclick="cp(this,'qs1')">Kopieren</button>
+            </div>
+            <pre class="code" id="qs1"><span class="kw">import</span> DaVinciResolveScript <span class="kw">as</span> bmd
+
+resolve = bmd.<span class="fn">scriptapp</span>(<span class="st">"Resolve"</span>)
+pm      = resolve.<span class="fn">GetProjectManager</span>()
+project = pm.<span class="fn">GetCurrentProject</span>()
+tl      = project.<span class="fn">GetCurrentTimeline</span>()
+pool    = project.<span class="fn">GetMediaPool</span>()
+
+<span class="kw">print</span>(<span class="st">f"Projekt: </span>{project.<span class="fn">GetName</span>()}<span class="st">"</span>)
+<span class="kw">print</span>(<span class="st">f"Timeline: </span>{tl.<span class="fn">GetName</span>()}<span class="st">"</span>)</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Script-Pfade -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Script-Pfade</span><span class="card-badge">SETUP</span></div>
+        <div class="card-body">
+          <p style="font-size:12px;color:var(--text2);margin-bottom:12px">Scripts müssen in diesen Ordnern liegen damit Resolve sie findet:</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 12px">
+              <div style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:4px;letter-spacing:.05em">macOS</div>
+              <div style="font-family:var(--mono);font-size:11px;color:var(--text2)">/Library/Application Support/<br>Blackmagic Design/DaVinci Resolve/<br>Fusion/Scripts/Comp/</div>
+            </div>
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 12px">
+              <div style="font-family:var(--mono);font-size:10px;color:var(--blue);margin-bottom:4px;letter-spacing:.05em">Windows</div>
+              <div style="font-family:var(--mono);font-size:11px;color:var(--text2)">C:\ProgramData\Blackmagic Design\<br>DaVinci Resolve\Support\<br>Developer\Scripting\Examples\</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Objekt-Hierarchie -->
+    <div class="sec-title" style="margin-top:20px">API Objekt-Hierarchie</div>
+    <div class="card">
+      <div class="card-body" style="padding:16px">
+        <div style="display:flex;align-items:flex-start;gap:0;overflow-x:auto">
+          <!-- hierarchy flow -->
+          <div id="hier" style="display:flex;align-items:center;gap:0;min-width:max-content">
+          </div>
+        </div>
+        <!-- inline simple hierarchy -->
+        <div style="font-family:var(--mono);font-size:12px;line-height:2;color:var(--text2)">
+<span style="color:var(--purple)">Resolve</span>
+  └── <span style="color:var(--blue)">ProjectManager</span>
+        └── <span style="color:var(--accent)">Project</span>
+              ├── <span style="color:var(--green)">MediaPool</span> → <span style="color:var(--green)">Bin</span> → <span style="color:var(--green)">MediaPoolItem</span>
+              ├── <span style="color:var(--coral,#e88)">Timeline</span> → <span style="color:var(--coral,#e88)">TimelineItem</span>
+              │         ├── <span style="color:var(--yellow)">FusionComp</span>
+              │         └── <span style="color:var(--yellow)">Marker</span>
+              ├── <span style="color:var(--text3)">Gallery</span> → GalleryStillAlbum → GalleryStill
+              └── <span style="color:var(--text3)">RenderSettings</span>
+<span style="color:var(--purple)">Resolve</span> → <span style="color:var(--text3)">MediaStorage</span>  <span style="color:var(--text3);font-style:italic">(unabhängig)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SCRIPT BUILDER ══════════ -->
+<div id="page-builder" class="panel-area">
+  <div class="page-header">
+    <div class="page-title">Script Builder</div>
+    <div class="page-sub">Blocks kombinieren → fertiges Python-Script</div>
+  </div>
+  <div style="padding:20px 28px 28px">
+    <div class="builder-layout">
+      <!-- LEFT: block palette -->
+      <div class="builder-left">
+        <div class="block-group">
+          <div class="block-group-label">Verbindung</div>
+          <button class="block-btn" onclick="addBlock('connect')">Resolve verbinden <span class="tag r">init</span></button>
+        </div>
+        <div class="block-group">
+          <div class="block-group-label">Timeline</div>
+          <button class="block-btn" onclick="addBlock('tl_info')">Timeline-Info lesen <span class="tag r">read</span></button>
+          <button class="block-btn" onclick="addBlock('tl_items')">Alle Clips auslesen <span class="tag r">read</span></button>
+          <button class="block-btn" onclick="addBlock('tl_tracks')">Track-Anzahl lesen <span class="tag r">read</span></button>
+          <button class="block-btn" onclick="addBlock('tl_rename')">Track umbenennen <span class="tag w">write</span></button>
+          <button class="block-btn" onclick="addBlock('tl_fps')">FPS ändern <span class="tag w">write</span></button>
+        </div>
+        <div class="block-group">
+          <div class="block-group-label">Marker</div>
+          <button class="block-btn" onclick="addBlock('marker_add')">Marker hinzufügen <span class="tag w">write</span></button>
+          <button class="block-btn" onclick="addBlock('marker_read')">Alle Marker lesen <span class="tag r">read</span></button>
+          <button class="block-btn" onclick="addBlock('marker_delete')">Marker löschen <span class="tag w">write</span></button>
+        </div>
+        <div class="block-group">
+          <div class="block-group-label">Clips</div>
+          <button class="block-btn" onclick="addBlock('clip_flag')">Clip-Flag setzen <span class="tag w">write</span></button>
+          <button class="block-btn" onclick="addBlock('clip_color')">Clip-Farbe setzen <span class="tag w">write</span></button>
+          <button class="block-btn" onclick="addBlock('clip_meta')">Clip-Metadaten <span class="tag r">read</span></button>
+        </div>
+        <div class="block-group">
+          <div class="block-group-label">Render &amp; Export</div>
+          <button class="block-btn" onclick="addBlock('render_add')">Render-Job hinzufügen <span class="tag x">render</span></button>
+          <button class="block-btn" onclick="addBlock('render_start')">Render starten <span class="tag x">render</span></button>
+          <button class="block-btn" onclick="addBlock('export_edl')">Als EDL exportieren <span class="tag x">export</span></button>
+          <button class="block-btn" onclick="addBlock('export_xml')">Als FCPXML exportieren <span class="tag x">export</span></button>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button class="btn" style="flex:1" onclick="clearScript()">Leeren</button>
+          <button class="btn primary" style="flex:1" onclick="downloadScript()">Download .py</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: code output -->
+      <div class="builder-right">
+        <div class="builder-header">
+          <span class="builder-title">OUTPUT — main.py</span>
+          <div class="builder-actions">
+            <button class="btn sm" onclick="copyAll()">Alles kopieren</button>
+            <button class="btn sm primary" onclick="downloadScript()">Download</button>
+          </div>
+        </div>
+        <div class="code-output" id="script-output" contenteditable="true" spellcheck="false"><span class="cm"># ResolveScripter — Script Builder
+# Wähle links Blocks aus um Code zu generieren
+</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MARKER TOOL ══════════ -->
+<div id="page-marker" class="panel-area">
+  <div class="page-header">
+    <div class="page-title">Marker Tool</div>
+    <div class="page-sub">Marker visuell erstellen — Code wird automatisch generiert</div>
+  </div>
+  <div style="padding:20px 28px 28px">
+    <div class="marker-layout">
+      <!-- Left: Form -->
+      <div>
+        <div class="sec-title">Neuen Marker definieren</div>
+        <div class="card">
+          <div class="card-body">
+            <div class="input-row">
+              <div class="input-label">Frame</div>
+              <input class="input-field" type="number" id="m-frame" value="100" min="0">
+            </div>
+            <div class="input-row">
+              <div class="input-label">Name</div>
+              <input class="input-field" type="text" id="m-name" value="VFX Shot">
+            </div>
+            <div class="input-row">
+              <div class="input-label">Notiz</div>
+              <input class="input-field" type="text" id="m-note" value="Beschreibung hier">
+            </div>
+            <div class="input-row">
+              <div class="input-label">Dauer</div>
+              <input class="input-field" type="number" id="m-dur" value="1" min="1">
+            </div>
+            <div class="input-row" style="align-items:flex-start;padding-top:4px">
+              <div class="input-label" style="padding-top:4px">Farbe</div>
+              <div>
+                <div class="color-dots" id="color-dots"></div>
+              </div>
+            </div>
+            <button class="btn primary" style="width:100%;margin-top:12px" onclick="addMarker()">Marker hinzufügen</button>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:18px">Generierter Code</div>
+        <div class="code-wrap">
+          <div class="code-toolbar">
+            <span class="code-lang">python</span>
+            <button class="copy-btn" onclick="cp(this,'marker-code')">Kopieren</button>
+          </div>
+          <pre class="code" id="marker-code"># Marker-Code erscheint hier</pre>
+        </div>
+      </div>
+
+      <!-- Right: List -->
+      <div>
+        <div class="sec-title">Marker-Liste</div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Definierte Marker</span>
+            <button class="btn sm" onclick="genAllMarkers()">Code für alle</button>
+          </div>
+          <div class="card-body">
+            <div id="marker-list" class="marker-list">
+              <div style="font-size:12px;color:var(--text3);padding:8px 0">Noch keine Marker definiert.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:16px">Batch-Code (alle Marker)</div>
+        <div class="code-wrap">
+          <div class="code-toolbar">
+            <span class="code-lang">python</span>
+            <button class="copy-btn" onclick="cp(this,'marker-batch')">Kopieren</button>
+          </div>
+          <pre class="code" id="marker-batch"># Batch-Code für alle Marker erscheint hier</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RENDER QUEUE ══════════ -->
+<div id="page-render" class="panel-area">
+  <div class="page-header">
+    <div class="page-title">Render Queue</div>
+    <div class="page-sub">Render-Jobs konfigurieren und Code generieren</div>
+  </div>
+  <div style="padding:20px 28px 28px">
+    <div class="render-layout">
+      <!-- Settings -->
+      <div>
+        <div class="sec-title">Export-Format</div>
+        <div class="export-grid">
+          <div class="export-option sel" onclick="selFormat(this,'mov','H.265 Master')">
+            <div class="export-name">MOV</div>
+            <div class="export-desc">H.265 Master — ProRes-ähnlich</div>
+          </div>
+          <div class="export-option" onclick="selFormat(this,'mp4','H.264')">
+            <div class="export-name">MP4</div>
+            <div class="export-desc">H.264 — Web / Delivery</div>
+          </div>
+          <div class="export-option" onclick="selFormat(this,'mxf','DNxHD 185X')">
+            <div class="export-name">MXF</div>
+            <div class="export-desc">DNxHD — Broadcast</div>
+          </div>
+          <div class="export-option" onclick="selFormat(this,'mov','Apple ProRes 422 HQ')">
+            <div class="export-name">ProRes</div>
+            <div class="export-desc">422 HQ — Post Production</div>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:16px">Einstellungen</div>
+        <div class="card">
+          <div class="card-body">
+            <div class="input-row">
+              <div class="input-label">Zielordner</div>
+              <input class="input-field" type="text" id="r-path" value="/Users/mark/Desktop/Output" style="font-size:11px">
+            </div>
+            <div class="input-row">
+              <div class="input-label">Dateiname</div>
+              <input class="input-field" type="text" id="r-name" value="MeinExport">
+            </div>
+            <div class="input-row">
+              <div class="input-label">Bereich</div>
+              <select class="input-field" id="r-range">
+                <option value="all">Alle Frames</option>
+                <option value="inout">In/Out-Punkte</option>
+                <option value="custom">Custom Range</option>
+              </select>
+            </div>
+            <button class="btn primary" style="width:100%;margin-top:10px" onclick="addRenderJob()">Job zur Queue hinzufügen</button>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:16px">Generierter Code</div>
+        <div class="code-wrap">
+          <div class="code-toolbar"><span class="code-lang">python</span>
+            <button class="copy-btn" onclick="cp(this,'render-code')">Kopieren</button>
+          </div>
+          <pre class="code" id="render-code"># Render-Code erscheint nach Konfiguration</pre>
+        </div>
+      </div>
+
+      <!-- Queue List -->
+      <div>
+        <div class="sec-title">Render-Queue</div>
+        <div class="card" style="height:calc(100% - 24px)">
+          <div class="card-head">
+            <span class="card-title">Jobs</span>
+            <button class="btn sm" onclick="genRenderBatch()">Batch-Script</button>
+          </div>
+          <div class="card-body">
+            <div id="render-queue" class="render-queue">
+              <div style="font-size:12px;color:var(--text3)">Noch keine Jobs in der Queue.</div>
+            </div>
+            <div style="margin-top:16px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:6px">
+                <span>Gesamt-Fortschritt</span>
+                <span id="prog-pct">0%</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ API REFERENZ ══════════ -->
+<div id="page-reference" class="panel-area">
+  <div class="page-header">
+    <div class="page-title">API Referenz</div>
+    <div class="page-sub">Vollständige Methoden-Übersicht aller Resolve-Objekte</div>
+  </div>
+  <div style="padding:20px 28px 28px">
+
+    <!-- Object filter -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn sm" id="f-all" onclick="filterObj('all',this)" style="background:var(--bg4);border-color:var(--accent);color:var(--accent)">Alle</button>
+      <button class="btn sm" onclick="filterObj('timeline',this)">Timeline</button>
+      <button class="btn sm" onclick="filterObj('project',this)">Project</button>
+      <button class="btn sm" onclick="filterObj('mediapool',this)">MediaPool</button>
+      <button class="btn sm" onclick="filterObj('marker',this)">Marker</button>
+      <button class="btn sm" onclick="filterObj('render',this)">Render</button>
+    </div>
+
+    <div class="card">
+      <table class="ref-table" id="ref-table">
+        <thead>
+          <tr>
+            <th>Methode</th>
+            <th>Rückgabe</th>
+            <th>Beschreibung</th>
+          </tr>
+        </thead>
+        <tbody id="ref-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CHEATSHEET ══════════ -->
+<div id="page-cheatsheet" class="panel-area">
+  <div class="page-header">
+    <div class="page-title">Python Cheatsheet</div>
+    <div class="page-sub">Die wichtigsten Patterns — direkt kopierbar</div>
+  </div>
+  <div style="padding:20px 28px 28px">
+    <div class="cheat-grid">
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Alle Clips eines Tracks iterieren</span><button class="copy-btn" onclick="cp(this,'cs1')">Kopieren</button></div>
+        <div class="card-body">
+<pre class="code" id="cs1">items = tl.<span class="fn">GetItemListInTrack</span>(<span class="st">"video"</span>, <span class="num">1</span>)
+<span class="kw">for</span> item <span class="kw">in</span> items:
+    name  = item.<span class="fn">GetName</span>()
+    start = item.<span class="fn">GetStart</span>()
+    end   = item.<span class="fn">GetEnd</span>()
+    dur   = item.<span class="fn">GetDuration</span>()
+    <span class="kw">print</span>(<span class="st">f"</span>{name}<span class="st">: </span>{start}<span class="st">–</span>{end}<span class="st"> (</span>{dur}<span class="st"> frames)"</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Marker nach Farbe filtern</span><button class="copy-btn" onclick="cp(this,'cs2')">Kopieren</button></div>
+        <div class="card-body">
+<pre class="code" id="cs2">markers = tl.<span class="fn">GetMarkers</span>()
+red_markers = {
+    frame: data
+    <span class="kw">for</span> frame, data <span class="kw">in</span> markers.<span class="fn">items</span>()
+    <span class="kw">if</span> data[<span class="st">'color'</span>] == <span class="st">'Red'</span>
+}
+<span class="kw">for</span> frame, d <span class="kw">in</span> red_markers.<span class="fn">items</span>():
+    <span class="kw">print</span>(<span class="st">f"Frame </span>{frame}<span class="st">: </span>{d[<span class="st">'name'</span>]}<span class="st">"</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Alle Timelines auflisten</span><button class="copy-btn" onclick="cp(this,'cs3')">Kopieren</button></div>
+        <div class="card-body">
+<pre class="code" id="cs3">count = project.<span class="fn">GetTimelineCount</span>()
+<span class="kw">print</span>(<span class="st">f"</span>{count}<span class="st"> Timelines im Projekt"</span>)
+
+<span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, count + <span class="num">1</span>):
+    t = project.<span class="fn">GetTimelineByIndex</span>(i)
+    fps = t.<span class="fn">GetSetting</span>(<span class="st">"timelineFrameRate"</span>)
+    <span class="kw">print</span>(<span class="st">f"</span>{i}<span class="st">. </span>{t.<span class="fn">GetName</span>()}<span class="st"> @ </span>{fps}<span class="st">fps"</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">MediaPool: Bin erstellen + importieren</span><button class="copy-btn" onclick="cp(this,'cs4')">Kopieren</button></div>
+        <div class="card-body">
+<pre class="code" id="cs4">pool    = project.<span class="fn">GetMediaPool</span>()
+root    = pool.<span class="fn">GetRootFolder</span>()
+new_bin = pool.<span class="fn">AddSubFolder</span>(root, <span class="st">"Neuer Bin"</span>)
+pool.<span class="fn">SetCurrentFolder</span>(new_bin)
+
+clips = pool.<span class="fn">ImportMedia</span>([
+    <span class="st">"/pfad/zu/clip1.mov"</span>,
+    <span class="st">"/pfad/zu/clip2.mov"</span>
+])</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Render mit Fortschritts-Loop</span><button class="copy-btn" onclick="cp(this,'cs5')">Kopieren</button></div>
+        <div class="card-body">
+<pre class="code" id="cs5"><span class="kw">import</span> time
+
+project.<span class="fn">SetRenderSettings</span>({
+    <span class="st">"SelectAllFrames"</span>: <span class="nb">True</span>,
+    <span class="st">"TargetDir"</span>:       <span class="st">"/pfad/output"</span>,
+    <span class="st">"CustomName"</span>:      <span class="st">"Export_v1"</span>
+})
+jid = project.<span class="fn">AddRenderJob</span>()
+project.<span class="fn">StartRendering</span>()
+
+<span class="kw">while</span> project.<span class="fn">IsRenderingInProgress</span>():
+    s = project.<span class="fn">GetRenderJobStatus</span>(jid)
+    p = s.<span class="fn">get</span>(<span class="st">'CompletionPercentage'</span>, <span class="num">0</span>)
+    <span class="kw">print</span>(<span class="st">f"\r</span>{p:.0f}<span class="st">%"</span>, end=<span class="st">""</span>)
+    time.<span class="fn">sleep</span>(<span class="num">1</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Timeline exportieren (EDL + XML)</span><button class="copy-btn" onclick="cp(this,'cs6')">Kopieren</button></div>
+        <div class="card-body">
+<pre class="code" id="cs6">base = <span class="st">"/Users/mark/Desktop"</span>
+
+tl.<span class="fn">Export</span>(
+    <span class="st">f"</span>{base}<span class="st">/timeline.edl"</span>,
+    resolve.EXPORT_EDL,
+    resolve.EXPORT_NONE
+)
+tl.<span class="fn">Export</span>(
+    <span class="st">f"</span>{base}<span class="st">/timeline.xml"</span>,
+    resolve.EXPORT_FCPXML,
+    resolve.EXPORT_NONE
+)
+<span class="kw">print</span>(<span class="st">"Export fertig."</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Alle Clips rot flaggen</span><button class="copy-btn" onclick="cp(this,'cs7')">Kopieren</button></div>
+        <div class="card-body">
+<pre class="code" id="cs7">v_count = tl.<span class="fn">GetTrackCount</span>(<span class="st">"video"</span>)
+flagged = <span class="num">0</span>
+
+<span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, v_count + <span class="num">1</span>):
+    items = tl.<span class="fn">GetItemListInTrack</span>(<span class="st">"video"</span>, i)
+    <span class="kw">for</span> item <span class="kw">in</span> items:
+        item.<span class="fn">AddFlag</span>(<span class="st">"Red"</span>)
+        flagged += <span class="num">1</span>
+
+<span class="kw">print</span>(<span class="st">f"</span>{flagged}<span class="st"> Clips geflaggt"</span>)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Timeline-Setting-Dump</span><button class="copy-btn" onclick="cp(this,'cs8')">Kopieren</button></div>
+        <div class="card-body">
+<pre class="code" id="cs8">keys = [
+    <span class="st">"timelineFrameRate"</span>,
+    <span class="st">"timelineResolutionWidth"</span>,
+    <span class="st">"timelineResolutionHeight"</span>,
+    <span class="st">"timelineDropFrameTimecode"</span>,
+    <span class="st">"timelineInterlaceProcessing"</span>,
+]
+<span class="kw">for</span> k <span class="kw">in</span> keys:
+    val = tl.<span class="fn">GetSetting</span>(k)
+    <span class="kw">print</span>(<span class="st">f"</span>{k:<span class="num">35</span>}<span class="st"> = </span>{val}<span class="st">"</span>)</pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ── NAV ──
+function showPage(id) {
+  document.querySelectorAll('.panel-area').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function switchSidebar(el) {
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── CONNECT ──
+let connected = false;
+function toggleConnect() {
+  connected = !connected;
+  document.getElementById('conn-dot').classList.toggle('connected', connected);
+  document.getElementById('conn-label').textContent = connected ? 'Demo-Status: verbunden' : 'statisches Web-Tool';
+  const btn = document.querySelector('.topbar-right button.btn');
+  if (btn) btn.textContent = connected ? 'Demo trennen' : 'Demo-Connect';
+}
+
+// ── COPY ──
+function cp(btn, id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent || el.innerText).then(() => {
+    btn.textContent = 'Kopiert!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Kopieren'; btn.classList.remove('ok'); }, 1800);
+  });
+}
+function copyAll() {
+  const txt = document.getElementById('script-output').innerText;
+  navigator.clipboard.writeText(txt);
+}
+
+// ── SCRIPT BUILDER ──
+const blocks = {
+  connect: `import DaVinciResolveScript as bmd\n\nresolve = bmd.scriptapp("Resolve")\npm      = resolve.GetProjectManager()\nproject = pm.GetCurrentProject()\ntl      = project.GetCurrentTimeline()\npool    = project.GetMediaPool()\n`,
+  tl_info: `\n# Timeline-Info\nname = tl.GetName()\nfps  = tl.GetSetting("timelineFrameRate")\nw    = tl.GetSetting("timelineResolutionWidth")\nh    = tl.GetSetting("timelineResolutionHeight")\nstart = tl.GetStartFrame()\nend   = tl.GetEndFrame()\nprint(f"{name} | {fps}fps | {w}x{h} | Frames: {start}-{end}")\n`,
+  tl_items: `\n# Clips Track V1 auslesen\nitems = tl.GetItemListInTrack("video", 1)\nfor item in items:\n    print(f"{item.GetName()}: {item.GetStart()} -> {item.GetEnd()}")\n`,
+  tl_tracks: `\n# Track-Anzahl\nv = tl.GetTrackCount("video")\na = tl.GetTrackCount("audio")\nprint(f"{v} Video-Tracks, {a} Audio-Tracks")\n`,
+  tl_rename: `\n# Track umbenennen\ntl.SetTrackName("video", 1, "Hauptkamera")\ntl.SetTrackName("audio", 1, "Dialogue")\n`,
+  tl_fps: `\n# FPS ändern\ntl.SetSetting("timelineFrameRate", "25")\n`,
+  marker_add: `\n# Marker hinzufügen\ntl.AddMarker(\n    frameId    = 100,\n    color      = "Blue",\n    name       = "VFX Shot",\n    note       = "Beschreibung",\n    duration   = 1,\n    customData = ""\n)\n`,
+  marker_read: `\n# Alle Marker auslesen\nmarkers = tl.GetMarkers()\nfor frame, data in markers.items():\n    print(f"Frame {frame}: {data['name']} [{data['color']}]")\n`,
+  marker_delete: `\n# Marker löschen\ntl.DeleteMarkerAtFrame(100)\ntl.DeleteMarkersByColor("Red")\n`,
+  clip_flag: `\n# Clip-Flag setzen (erster Clip V1)\nitems = tl.GetItemListInTrack("video", 1)\nif items:\n    items[0].AddFlag("Red")\n`,
+  clip_color: `\n# Clip-Farbe setzen\nitems = tl.GetItemListInTrack("video", 1)\nfor item in items:\n    item.SetClipColor("Orange")\n`,
+  clip_meta: `\n# Clip-Metadaten lesen\nitems = tl.GetItemListInTrack("video", 1)\nfor item in items:\n    mpi = item.GetMediaPoolItem()\n    if mpi:\n        print(mpi.GetMetadata("Description"))\n`,
+  render_add: `\n# Render-Job konfigurieren\nproject.SetCurrentRenderFormatAndCodec("mov", "H.265 Master")\nproject.SetRenderSettings({\n    "SelectAllFrames": True,\n    "TargetDir":       "/Users/mark/Desktop/Output",\n    "CustomName":      "MeinExport"\n})\njob_id = project.AddRenderJob()\nprint("Job hinzugefügt:", job_id)\n`,
+  render_start: `\nimport time\n\n# Render starten und warten\nproject.StartRendering()\nwhile project.IsRenderingInProgress():\n    s = project.GetRenderJobStatus(job_id)\n    p = s.get("CompletionPercentage", 0)\n    print(f"\\r{p:.0f}%", end="")\n    time.sleep(1)\nprint("\\nRender fertig.")\n`,
+  export_edl: `\n# Als EDL exportieren\ntl.Export(\n    "/Users/mark/Desktop/timeline.edl",\n    resolve.EXPORT_EDL,\n    resolve.EXPORT_NONE\n)\n`,
+  export_xml: `\n# Als FCPXML exportieren\ntl.Export(\n    "/Users/mark/Desktop/timeline.xml",\n    resolve.EXPORT_FCPXML,\n    resolve.EXPORT_NONE\n)\n`
+};
+
+function addBlock(key) {
+  const out = document.getElementById('script-output');
+  const cur = out.innerText;
+  if (cur.startsWith('# ResolveScripter') && !cur.includes('import')) {
+    out.innerText = blocks[key];
+  } else {
+    out.innerText = cur + blocks[key];
+  }
+  out.scrollTop = out.scrollHeight;
+}
+function clearScript() {
+  document.getElementById('script-output').innerText = '# ResolveScripter — Script Builder\n# Wähle links Blocks aus um Code zu generieren\n';
+}
+function downloadScript() {
+  const txt = document.getElementById('script-output').innerText;
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(txt);
+  a.download = 'resolve_script.py';
+  a.click();
+}
+
+// ── MARKER TOOL ──
+const markerColors = [
+  { name:'Blue',    hex:'#4e9af1' },
+  { name:'Cyan',    hex:'#3ecfcf' },
+  { name:'Green',   hex:'#3ecf8e' },
+  { name:'Yellow',  hex:'#f0c040' },
+  { name:'Red',     hex:'#e85555' },
+  { name:'Pink',    hex:'#e87fbf' },
+  { name:'Purple',  hex:'#9b7fe8' },
+  { name:'Fuchsia', hex:'#d45fcf' },
+  { name:'Lemon',   hex:'#c8e040' },
+  { name:'Mint',    hex:'#40e0a0' },
+  { name:'Sand',    hex:'#d4b870' },
+  { name:'Cocoa',   hex:'#a07050' },
+];
+let selColor = 'Blue';
+const dots = document.getElementById('color-dots');
+markerColors.forEach(c => {
+  const d = document.createElement('div');
+  d.className = 'color-dot' + (c.name === 'Blue' ? ' sel' : '');
+  d.style.background = c.hex;
+  d.title = c.name;
+  d.onclick = () => {
+    selColor = c.name;
+    document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('sel'));
+    d.classList.add('sel');
+  };
+  dots.appendChild(d);
+});
+
+let markers = [];
+function addMarker() {
+  const frame = parseInt(document.getElementById('m-frame').value);
+  const name  = document.getElementById('m-name').value;
+  const note  = document.getElementById('m-note').value;
+  const dur   = parseInt(document.getElementById('m-dur').value);
+  markers.push({ frame, name, note, dur, color: selColor });
+  updateMarkerList();
+  updateMarkerCode(frame, name, note, dur, selColor);
+  updateMarkerBatch();
+}
+function updateMarkerList() {
+  const list = document.getElementById('marker-list');
+  if (markers.length === 0) {
+    list.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:8px 0">Noch keine Marker definiert.</div>';
+    return;
+  }
+  list.innerHTML = markers.map((m, i) => {
+    const hex = markerColors.find(c => c.name === m.color)?.hex || '#888';
+    return `<div class="marker-item">
+      <div class="marker-swatch" style="background:${hex}"></div>
+      <div class="marker-info">
+        <div class="marker-name">${m.name}</div>
+        <div class="marker-meta">Frame ${m.frame} · ${m.color} · ${m.dur}f · ${m.note}</div>
+      </div>
+      <button class="marker-del" onclick="delMarker(${i})">×</button>
+    </div>`;
+  }).join('');
+}
+function delMarker(i) {
+  markers.splice(i, 1);
+  updateMarkerList();
+  updateMarkerBatch();
+}
+function updateMarkerCode(frame, name, note, dur, color) {
+  document.getElementById('marker-code').innerHTML =
+    `tl.<span class="fn">AddMarker</span>(\n    frameId    = <span class="num">${frame}</span>,\n    color      = <span class="st">"${color}"</span>,\n    name       = <span class="st">"${name}"</span>,\n    note       = <span class="st">"${note}"</span>,\n    duration   = <span class="num">${dur}</span>,\n    customData = <span class="st">""</span>\n)`;
+}
+function genAllMarkers() { updateMarkerBatch(); }
+function updateMarkerBatch() {
+  if (!markers.length) {
+    document.getElementById('marker-batch').textContent = '# Batch-Code für alle Marker erscheint hier';
+    return;
+  }
+  const lines = markers.map(m =>
+    `tl.AddMarker(frameId=${m.frame}, color="${m.color}", name="${m.name}", note="${m.note}", duration=${m.dur}, customData="")`
+  ).join('\n');
+  document.getElementById('marker-batch').textContent = lines;
+}
+
+// ── RENDER TOOL ──
+let renderFormat = 'mov';
+let renderCodec  = 'H.265 Master';
+let renderJobs   = [];
+
+function selFormat(el, fmt, codec) {
+  renderFormat = fmt; renderCodec = codec;
+  document.querySelectorAll('.export-option').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  updateRenderCode();
+}
+function updateRenderCode() {
+  const path = document.getElementById('r-path')?.value || '/pfad/output';
+  const name = document.getElementById('r-name')?.value || 'Export';
+  const range = document.getElementById('r-range')?.value || 'all';
+  const rangeKey = range === 'all' ? '"SelectAllFrames": True' : '"MarkIn": markIn,\n    "MarkOut": markOut';
+  document.getElementById('render-code').innerHTML =
+    `project.<span class="fn">SetCurrentRenderFormatAndCodec</span>(<span class="st">"${renderFormat}"</span>, <span class="st">"${renderCodec}"</span>)\nproject.<span class="fn">SetRenderSettings</span>({\n    ${rangeKey},\n    <span class="st">"TargetDir"</span>:  <span class="st">"${path}"</span>,\n    <span class="st">"CustomName"</span>: <span class="st">"${name}"</span>\n})\njob_id = project.<span class="fn">AddRenderJob</span>()\n<span class="kw">print</span>(<span class="st">"Job hinzugefügt:"</span>, job_id)`;
+}
+document.getElementById('r-path').addEventListener('input', updateRenderCode);
+document.getElementById('r-name').addEventListener('input', updateRenderCode);
+document.getElementById('r-range').addEventListener('change', updateRenderCode);
+updateRenderCode();
+
+function addRenderJob() {
+  const path = document.getElementById('r-path').value;
+  const name = document.getElementById('r-name').value;
+  renderJobs.push({ path, name, fmt: renderFormat, codec: renderCodec, status: 'queue' });
+  updateRenderQueue();
+}
+function updateRenderQueue() {
+  const q = document.getElementById('render-queue');
+  if (!renderJobs.length) {
+    q.innerHTML = '<div style="font-size:12px;color:var(--text3)">Noch keine Jobs in der Queue.</div>';
+    return;
+  }
+  q.innerHTML = renderJobs.map((j, i) => `
+    <div class="queue-item">
+      <div style="flex:1">
+        <div style="font-weight:500;color:var(--text);font-size:12px">${j.name}.${j.fmt}</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px">${j.codec} · ${j.path.split('/').pop() || j.path}</div>
+      </div>
+      <span class="queue-status qs-${j.status}">${j.status === 'queue' ? 'QUEUE' : j.status === 'done' ? 'FERTIG' : 'RENDER'}</span>
+    </div>
+  `).join('');
+  simulateProgress();
+}
+let progTimer;
+function simulateProgress() {
+  clearInterval(progTimer);
+  let p = 0;
+  progTimer = setInterval(() => {
+    p = Math.min(p + Math.random() * 8, 100);
+    document.getElementById('prog-bar').style.width = p + '%';
+    document.getElementById('prog-pct').textContent = Math.round(p) + '%';
+    if (p >= 100) {
+      clearInterval(progTimer);
+      renderJobs.forEach(j => j.status = 'done');
+      updateRenderQueue();
+    }
+  }, 200);
+}
+function genRenderBatch() {
+  if (!renderJobs.length) return;
+  const code = renderJobs.map(j =>
+    `project.SetCurrentRenderFormatAndCodec("${j.fmt}", "${j.codec}")\nproject.SetRenderSettings({"SelectAllFrames": True, "TargetDir": "${j.path}", "CustomName": "${j.name}"})\nproject.AddRenderJob()\n`
+  ).join('\n');
+  navigator.clipboard.writeText('import time\n\n' + code + '\nproject.StartRendering()\nwhile project.IsRenderingInProgress():\n    time.sleep(1)\nprint("Alle Jobs fertig.")');
+  alert('Batch-Script in Zwischenablage kopiert!');
+}
+
+// ── API REFERENCE TABLE ──
+const refData = [
+  { obj:'timeline', method:'tl.GetName()',                   ret:'string',   desc:'Name der Timeline' },
+  { obj:'timeline', method:'tl.GetStartFrame()',             ret:'int',      desc:'Erster Frame der Timeline' },
+  { obj:'timeline', method:'tl.GetEndFrame()',               ret:'int',      desc:'Letzter Frame der Timeline' },
+  { obj:'timeline', method:'tl.GetSetting(key)',             ret:'string',   desc:'Setting-Wert auslesen (fps, Auflösung…)' },
+  { obj:'timeline', method:'tl.SetSetting(key, val)',        ret:'bool',     desc:'Setting-Wert ändern' },
+  { obj:'timeline', method:'tl.GetTrackCount(type)',         ret:'int',      desc:'Anzahl Tracks ("video"/"audio"/"subtitle")' },
+  { obj:'timeline', method:'tl.GetTrackName(type, idx)',     ret:'string',   desc:'Track-Name (Index beginnt bei 1)' },
+  { obj:'timeline', method:'tl.SetTrackName(type, idx, n)',  ret:'bool',     desc:'Track umbenennen' },
+  { obj:'timeline', method:'tl.SetTrackEnable(type,idx,b)',  ret:'bool',     desc:'Track aktivieren / deaktivieren' },
+  { obj:'timeline', method:'tl.AddTrack(type)',              ret:'bool',     desc:'Neuen Track hinzufügen' },
+  { obj:'timeline', method:'tl.GetItemListInTrack(t, idx)',  ret:'[TLItem]', desc:'Liste aller Clips in einem Track' },
+  { obj:'timeline', method:'tl.Export(path, fmt, sub)',      ret:'bool',     desc:'Als EDL/XML/AAF exportieren' },
+  { obj:'marker',   method:'tl.AddMarker(...)',              ret:'bool',     desc:'Marker zur Timeline hinzufügen' },
+  { obj:'marker',   method:'tl.GetMarkers()',                ret:'dict',     desc:'Dict: {frame: {name,color,note,dur,data}}' },
+  { obj:'marker',   method:'tl.DeleteMarkerAtFrame(f)',      ret:'bool',     desc:'Marker an Frame-Position löschen' },
+  { obj:'marker',   method:'tl.DeleteMarkersByColor(c)',     ret:'bool',     desc:'Alle Marker einer Farbe löschen' },
+  { obj:'marker',   method:'item.AddMarker(...)',            ret:'bool',     desc:'Marker am Clip setzen (Clip-relativ)' },
+  { obj:'marker',   method:'item.GetMarkers()',              ret:'dict',     desc:'Marker eines Clips auslesen' },
+  { obj:'project',  method:'pm.GetCurrentProject()',         ret:'Project',  desc:'Aktives Projekt holen' },
+  { obj:'project',  method:'pm.LoadProject(name)',           ret:'Project',  desc:'Projekt nach Name laden' },
+  { obj:'project',  method:'pm.CreateProject(name)',         ret:'Project',  desc:'Neues Projekt anlegen' },
+  { obj:'project',  method:'project.GetName()',              ret:'string',   desc:'Projektname' },
+  { obj:'project',  method:'project.GetCurrentTimeline()',   ret:'Timeline', desc:'Aktive Timeline' },
+  { obj:'project',  method:'project.GetTimelineCount()',     ret:'int',      desc:'Anzahl Timelines im Projekt' },
+  { obj:'project',  method:'project.GetTimelineByIndex(i)', ret:'Timeline', desc:'Timeline nach Index (ab 1)' },
+  { obj:'project',  method:'project.GetGallery()',          ret:'Gallery',  desc:'Galerie-Objekt holen' },
+  { obj:'mediapool',method:'project.GetMediaPool()',         ret:'MediaPool',desc:'MediaPool-Objekt' },
+  { obj:'mediapool',method:'pool.GetRootFolder()',           ret:'Folder',   desc:'Root-Bin' },
+  { obj:'mediapool',method:'pool.AddSubFolder(parent, name)',ret:'Folder',   desc:'Neuen Bin anlegen' },
+  { obj:'mediapool',method:'pool.SetCurrentFolder(folder)',  ret:'bool',     desc:'Aktiven Bin setzen' },
+  { obj:'mediapool',method:'pool.ImportMedia([paths])',      ret:'[Item]',   desc:'Dateien in Pool importieren' },
+  { obj:'mediapool',method:'pool.AppendToTimeline([clips])', ret:'[TLItem]', desc:'Clips zur Timeline hinzufügen' },
+  { obj:'render',   method:'project.SetRenderSettings(d)',   ret:'bool',     desc:'Render-Einstellungen setzen' },
+  { obj:'render',   method:'project.AddRenderJob()',         ret:'string',   desc:'Job zur Queue hinzufügen → Job-ID' },
+  { obj:'render',   method:'project.StartRendering()',       ret:'bool',     desc:'Render starten' },
+  { obj:'render',   method:'project.IsRenderingInProgress()',ret:'bool',     desc:'Render läuft noch?' },
+  { obj:'render',   method:'project.GetRenderJobStatus(id)', ret:'dict',     desc:'Fortschritt & Status' },
+  { obj:'render',   method:'project.DeleteAllRenderJobs()',  ret:'bool',     desc:'Queue leeren' },
+];
+
+let curFilter = 'all';
+function renderTable(filter) {
+  const tbody = document.getElementById('ref-tbody');
+  const rows = filter === 'all' ? refData : refData.filter(r => r.obj === filter);
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.method}</td>
+      <td>${r.ret}</td>
+      <td>${r.desc}</td>
+    </tr>
+  `).join('');
+}
+function filterObj(f, btn) {
+  curFilter = f;
+  document.querySelectorAll('[id^="f-"], #page-reference .btn').forEach(b => {
+    b.style.background = '';
+    b.style.borderColor = '';
+    b.style.color = '';
+  });
+  btn.style.background = 'var(--bg4)';
+  btn.style.borderColor = 'var(--accent)';
+  btn.style.color = 'var(--accent)';
+  renderTable(f);
+}
+renderTable('all');
+</script>
+</body>
+</html>
