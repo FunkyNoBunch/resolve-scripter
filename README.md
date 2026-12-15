@@ -2,7 +2,7 @@
 
 Werkzeug rund um die DaVinci-Resolve-Python-API.
 
-- `web/` – statische Web-App für resolve.haidefinition.de: API-Referenz, Script Builder, Bridge-Download.
+- `docs/` – statische Web-App für resolve.haidefinition.de: API-Referenz, Script Builder, Bridge-Download.
   Hinweis: Die Oberfläche verbindet sich derzeit noch **nicht** mit der Bridge („Demo-Connect“).
 - `bridge/` – lokale Bridge für den Windows-Schnittplatz (Flask, Port 5050) inkl. Installer.
 
